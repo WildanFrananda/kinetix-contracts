@@ -1,0 +1,44 @@
+syntax = "proto3";
+
+package insight.v1;
+
+service InsightService {
+  rpc ParseAddress(ParseAddressRequest) returns (ParseAddressResponse);
+}
+
+enum ScoringOutcome {
+  SCORING_OUTCOME_UNSPECIFIED = 0;
+  SCORING_OUTCOME_SCORED = 1;
+  SCORING_OUTCOME_UNSCORED = 2;
+}
+
+enum UnscoredReason {
+  UNSCORED_REASON_UNSPECIFIED = 0;
+  UNSCORED_REASON_MODEL_UNAVAILABLE = 1;
+  UNSCORED_REASON_EMPTY_INPUT = 2;
+}
+
+message ParsedAddress {
+  string street = 1;
+  string number = 2;
+  string rt = 3;
+  string rw = 4;
+  string village = 5;
+  string district = 6;
+  string city = 7;
+  string province = 8;
+  string postal_code = 9;
+}
+
+message ParseAddressRequest {
+  string raw_address = 1;
+}
+
+message ParseAddressResponse {
+  ScoringOutcome outcome = 1;
+  UnscoredReason unscored_reason = 2;
+  string model_id = 3;
+  string model_version = 4;
+  ParsedAddress parsed = 5;
+  double confidence = 6;
+}
