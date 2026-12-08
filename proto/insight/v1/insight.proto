@@ -4,6 +4,8 @@ package insight.v1;
 
 service InsightService {
   rpc ParseAddress(ParseAddressRequest) returns (ParseAddressResponse);
+  rpc EstimateShippingWeight(EstimateShippingWeightRequest) returns (EstimateShippingWeightResponse);
+  rpc SuggestCategory(SuggestCategoryRequest) returns (SuggestCategoryResponse);
 }
 
 enum ScoringOutcome {
@@ -41,4 +43,51 @@ message ParseAddressResponse {
   string model_version = 4;
   ParsedAddress parsed = 5;
   double confidence = 6;
+}
+
+message ShippingWeightEstimate {
+  int32 lower_grams = 1;
+  int32 median_grams = 2;
+  int32 upper_grams = 3;
+}
+
+message EstimateShippingWeightRequest {
+  string title = 1;
+  string description = 2;
+  string category_slug = 3;
+  int32 length_mm = 4;
+  int32 width_mm = 5;
+  int32 height_mm = 6;
+}
+
+message EstimateShippingWeightResponse {
+  ScoringOutcome outcome = 1;
+  UnscoredReason unscored_reason = 2;
+  string model_id = 3;
+  string model_version = 4;
+  ShippingWeightEstimate estimate = 5;
+  double confidence = 6;
+}
+
+message CategoryCandidate {
+  string category_slug = 1;
+  string category_name = 2;
+  double probability = 3;
+}
+
+message SuggestCategoryRequest {
+  string title = 1;
+  string description = 2;
+  int32 length_mm = 3;
+  int32 width_mm = 4;
+  int32 height_mm = 5;
+  int32 top_k = 6;
+}
+
+message SuggestCategoryResponse {
+  ScoringOutcome outcome = 1;
+  UnscoredReason unscored_reason = 2;
+  string model_id = 3;
+  string model_version = 4;
+  repeated CategoryCandidate suggestions = 5;
 }
