@@ -6,6 +6,7 @@ service InsightService {
   rpc ParseAddress(ParseAddressRequest) returns (ParseAddressResponse);
   rpc EstimateShippingWeight(EstimateShippingWeightRequest) returns (EstimateShippingWeightResponse);
   rpc SuggestCategory(SuggestCategoryRequest) returns (SuggestCategoryResponse);
+  rpc ClassifyReviewEmotion(ClassifyReviewEmotionRequest) returns (ClassifyReviewEmotionResponse);
 }
 
 enum ScoringOutcome {
@@ -90,4 +91,24 @@ message SuggestCategoryResponse {
   string model_id = 3;
   string model_version = 4;
   repeated CategoryCandidate suggestions = 5;
+}
+
+message EmotionScore {
+  string emotion = 1;
+  double probability = 2;
+}
+
+message ClassifyReviewEmotionRequest {
+  string review_text = 1;
+}
+
+message ClassifyReviewEmotionResponse {
+  ScoringOutcome outcome = 1;
+  UnscoredReason unscored_reason = 2;
+  string model_id = 3;
+  string model_version = 4;
+  string top_emotion = 5;
+  string sentiment = 6;
+  double confidence = 7;
+  repeated EmotionScore scores = 8;
 }
