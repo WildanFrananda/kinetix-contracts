@@ -1,0 +1,150 @@
+syntax = "proto3";
+
+package quantum.v1;
+
+service QuantumService {
+  rpc SubmitJob(SubmitJobRequest) returns (SubmitJobResponse);
+  rpc GetJob(GetJobRequest) returns (GetJobResponse);
+  rpc ListJobs(ListJobsRequest) returns (ListJobsResponse);
+  rpc GetBudgetSummary(GetBudgetSummaryRequest) returns (GetBudgetSummaryResponse);
+  rpc ListBackendHealth(ListBackendHealthRequest) returns (ListBackendHealthResponse);
+  rpc ReconcileUnknownJobs(ReconcileUnknownJobsRequest) returns (ReconcileUnknownJobsResponse);
+}
+
+enum ExecutionTarget {
+  EXECUTION_TARGET_UNSPECIFIED = 0;
+  EXECUTION_TARGET_LOCAL_SIM = 1;
+  EXECUTION_TARGET_REAL_QPU = 2;
+}
+
+enum WorkloadType {
+  WORKLOAD_TYPE_UNSPECIFIED = 0;
+  WORKLOAD_TYPE_CALIBRATION_PROBE = 1;
+  WORKLOAD_TYPE_FAIR_TIE_BREAKER = 2;
+  WORKLOAD_TYPE_GROVER_PROMO_SEARCH = 3;
+  WORKLOAD_TYPE_WAREHOUSE_WAVE_QAOA = 4;
+  WORKLOAD_TYPE_MATCHING_DISPATCH_QAOA = 5;
+}
+
+enum JobStatus {
+  JOB_STATUS_UNSPECIFIED = 0;
+  JOB_STATUS_PENDING = 1;
+  JOB_STATUS_OPTIMIZING_LOCAL = 2;
+  JOB_STATUS_QUOTED = 3;
+  JOB_STATUS_SUBMITTED = 4;
+  JOB_STATUS_RUNNING_ON_QPU = 5;
+  JOB_STATUS_COMPLETED = 6;
+  JOB_STATUS_FAILED = 7;
+  JOB_STATUS_BUDGET_EXCEEDED = 8;
+  JOB_STATUS_SUBMIT_UNKNOWN = 9;
+}
+
+enum JobOutcome {
+  JOB_OUTCOME_UNSPECIFIED = 0;
+  JOB_OUTCOME_COMPLETED = 1;
+  JOB_OUTCOME_BUDGET_EXCEEDED = 2;
+  JOB_OUTCOME_QPU_UNAVAILABLE = 3;
+  JOB_OUTCOME_SUBMIT_UNKNOWN = 4;
+  JOB_OUTCOME_FAILED = 5;
+}
+
+enum BackendHealthStatus {
+  BACKEND_HEALTH_STATUS_UNSPECIFIED = 0;
+  BACKEND_HEALTH_STATUS_HEALTHY = 1;
+  BACKEND_HEALTH_STATUS_DEGRADED = 2;
+  BACKEND_HEALTH_STATUS_UNAVAILABLE = 3;
+}
+
+message SubmitJobRequest {
+  string idempotency_key = 1;
+  WorkloadType workload_type = 2;
+  ExecutionTarget execution_target = 3;
+  string backend_class_id = 4;
+  int32 shots = 5;
+  int64 max_millicredits_limit = 6;
+  string anonymized_payload_json = 7;
+  string requested_by = 8;
+}
+
+message SubmitJobResponse {
+  QuantumJob job = 1;
+}
+
+message GetJobRequest {
+  string job_id = 1;
+}
+
+message GetJobResponse {
+  QuantumJob job = 1;
+}
+
+message ListJobsRequest {
+  int32 limit = 1;
+  WorkloadType workload_type = 2;
+  JobStatus status = 3;
+}
+
+message ListJobsResponse {
+  repeated QuantumJob jobs = 1;
+}
+
+message QuantumJob {
+  string job_id = 1;
+  string idempotency_key = 2;
+  WorkloadType workload_type = 3;
+  ExecutionTarget execution_target = 4;
+  string backend_class_id = 5;
+  int32 shots = 6;
+  int32 num_qubits = 7;
+  JobStatus status = 8;
+  JobOutcome outcome = 9;
+  int64 max_millicredits_limit = 10;
+  int64 quoted_millicredits = 11;
+  int64 spent_millicredits = 12;
+  string openquantum_job_id = 13;
+  string qs_sha256 = 14;
+  string artifact_prefix = 15;
+  string metrics_json = 16;
+  string error_code = 17;
+  string error_message = 18;
+  string created_at = 19;
+  string updated_at = 20;
+}
+
+message GetBudgetSummaryRequest {}
+
+message GetBudgetSummaryResponse {
+  string window_id = 1;
+  string window_start = 2;
+  string window_end = 3;
+  int64 millicredits_allocated = 4;
+  int64 millicredits_reserved = 5;
+  int64 millicredits_spent = 6;
+  int64 millicredits_remaining = 7;
+  int64 max_millicredits_per_job = 8;
+}
+
+message ListBackendHealthRequest {}
+
+message BackendHealthRecord {
+  string backend_class_id = 1;
+  BackendHealthStatus status = 2;
+  double latest_chsh_s = 3;
+  double latest_bell_fidelity = 4;
+  string last_probed_at = 5;
+  string last_job_id = 6;
+}
+
+message ListBackendHealthResponse {
+  repeated BackendHealthRecord backends = 1;
+}
+
+message ReconcileUnknownJobsRequest {
+  int32 max_jobs = 1;
+}
+
+message ReconcileUnknownJobsResponse {
+  int32 reconciled_count = 1;
+  int32 still_unknown_count = 2;
+  repeated string resolved_job_ids = 3;
+}
