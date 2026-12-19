@@ -2,11 +2,14 @@ syntax = "proto3";
 
 package insight.v1;
 
+import "common/v1/common.proto";
+
 service InsightService {
   rpc ParseAddress(ParseAddressRequest) returns (ParseAddressResponse);
   rpc EstimateShippingWeight(EstimateShippingWeightRequest) returns (EstimateShippingWeightResponse);
   rpc SuggestCategory(SuggestCategoryRequest) returns (SuggestCategoryResponse);
   rpc ClassifyReviewEmotion(ClassifyReviewEmotionRequest) returns (ClassifyReviewEmotionResponse);
+  rpc ForecastDemand(ForecastDemandRequest) returns (ForecastDemandResponse);
 }
 
 enum ScoringOutcome {
@@ -111,4 +114,32 @@ message ClassifyReviewEmotionResponse {
   string sentiment = 6;
   double confidence = 7;
   repeated EmotionScore scores = 8;
+}
+
+message DemandForecastPoint {
+  int32 day_offset = 1;
+  string forecast_date = 2;
+  double lower_units = 3;
+  double median_units = 4;
+  double upper_units = 5;
+}
+
+message ForecastDemandRequest {
+  string sku = 1;
+  string category_slug = 2;
+  int32 horizon_days = 3;
+  repeated double recent_daily_units = 4;
+  common.v1.Money unit_price = 5;
+  double planned_discount_rate = 6;
+  string start_date = 7;
+  bool is_flash_sale_planned = 8;
+}
+
+message ForecastDemandResponse {
+  ScoringOutcome outcome = 1;
+  UnscoredReason unscored_reason = 2;
+  string model_id = 3;
+  string model_version = 4;
+  repeated DemandForecastPoint forecasts = 5;
+  double confidence = 6;
 }
