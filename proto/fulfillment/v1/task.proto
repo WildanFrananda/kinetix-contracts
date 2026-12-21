@@ -3,11 +3,13 @@ syntax = "proto3";
 package fulfillment.v1;
 
 import "common/v1/common.proto";
+import "google/protobuf/timestamp.proto";
 
 service FulfillmentTaskService {
   rpc CreateFulfillmentTask(CreateFulfillmentTaskRequest) returns (CreateFulfillmentTaskResponse);
   rpc CancelFulfillmentTask(CancelFulfillmentTaskRequest) returns (CancelFulfillmentTaskResponse);
   rpc RecordCourierAwb(RecordCourierAwbRequest) returns (RecordCourierAwbResponse);
+  rpc GetWaveSnapshot(GetWaveSnapshotRequest) returns (GetWaveSnapshotResponse);
 }
 
 message RecordCourierAwbRequest {
@@ -53,4 +55,20 @@ message CancelFulfillmentTaskResponse {
   bool success = 1;
   bool already_cancelled = 2;
   common.v1.ErrorDetail error = 3;
+}
+
+message GetWaveSnapshotRequest {
+  int32 max_tasks = 1;
+}
+
+message AnonymizedWaveTask {
+  int32 task_index = 1;
+  int32 zone_id = 2;
+  double urgency_bias = 3;
+}
+
+message GetWaveSnapshotResponse {
+  repeated AnonymizedWaveTask tasks = 1;
+  int32 total_pending_tasks = 2;
+  google.protobuf.Timestamp captured_at = 3;
 }

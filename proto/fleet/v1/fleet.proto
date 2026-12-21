@@ -8,6 +8,7 @@ import "google/protobuf/timestamp.proto";
 service CourierTelemetryService {
   rpc DispatchCourier(DispatchCourierRequest) returns (DispatchCourierResponse);
   rpc StreamDriverLocation(stream DriverLocationPing) returns (stream DriverLocationAck);
+  rpc GetDispatchShadowSnapshot(GetDispatchShadowSnapshotRequest) returns (GetDispatchShadowSnapshotResponse);
 }
 
 message DispatchCourierRequest {
@@ -47,4 +48,31 @@ message DriverLocationAck {
   string driver_principal_id = 1;
   bool received = 2;
   google.protobuf.Timestamp server_time = 3;
+}
+
+message GetDispatchShadowSnapshotRequest {
+  int32 max_orders = 1;
+  int32 max_couriers = 2;
+}
+
+message AnonymizedDispatchOrder {
+  int32 order_index = 1;
+  double weight_kg = 2;
+  double pickup_lat = 3;
+  double pickup_lon = 4;
+}
+
+message AnonymizedDispatchCourier {
+  int32 courier_index = 1;
+  double capacity_kg = 2;
+  double current_lat = 3;
+  double current_lon = 4;
+}
+
+message GetDispatchShadowSnapshotResponse {
+  repeated AnonymizedDispatchOrder orders = 1;
+  repeated AnonymizedDispatchCourier couriers = 2;
+  int32 total_pending_orders = 3;
+  int32 total_online_couriers = 4;
+  google.protobuf.Timestamp captured_at = 5;
 }
