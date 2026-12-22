@@ -1,0 +1,98 @@
+syntax = "proto3";
+
+package communication.v1;
+
+enum CommandStatus {
+  COMMAND_STATUS_UNSPECIFIED = 0;
+  COMMAND_STATUS_ACCEPTED = 1;
+  COMMAND_STATUS_REFUSED = 2;
+}
+
+message ChatMessage {
+  string id = 1;
+  string conversation_id = 2;
+  string sender = 3;
+  string body = 4;
+  int64 sent_at_ms = 5;
+  string client_msg_id = 6;
+}
+
+message ReadState {
+  string conversation_id = 1;
+  string reader = 2;
+  string last_read_message_id = 3;
+  int64 updated_at_ms = 4;
+}
+
+message ConversationSummary {
+  string id = 1;
+  string counterpart = 2;
+  optional string order_number = 3;
+  int64 started_at_ms = 4;
+  int64 unread_count = 5;
+  optional string last_read_message_id = 6;
+  bool counterpart_online = 7;
+}
+
+message SendMessageCommand {
+  string client_msg_id = 1;
+  string conversation_id = 2;
+  string body = 3;
+}
+
+message MarkReadCommand {
+  string client_req_id = 1;
+  string conversation_id = 2;
+  string last_read_message_id = 3;
+}
+
+message SendMessageReply {
+  CommandStatus status = 1;
+  ChatMessage message = 2;
+  string error = 3;
+  bool duplicate = 4;
+  bool delivered_live = 5;
+}
+
+message MarkReadReply {
+  CommandStatus status = 1;
+  ReadState read_state = 2;
+  int64 unread_count = 3;
+  bool advanced = 4;
+  string error = 5;
+}
+
+message CommandReply {
+  string correlation_id = 1;
+  oneof result {
+    SendMessageReply send_message = 2;
+    MarkReadReply mark_read = 3;
+  }
+}
+
+message ReadReceiptEvent {
+  ReadState read_state = 1;
+  optional int64 reader_unread_count = 2;
+}
+
+message OpenConversationRequest {
+  string counterpart = 1;
+  optional string order_number = 2;
+}
+
+message OpenConversationResponse {
+  ConversationSummary conversation = 1;
+}
+
+message ListConversationsResponse {
+  repeated ConversationSummary conversations = 1;
+}
+
+message ListMessagesResponse {
+  repeated ChatMessage messages = 1;
+  optional string next_before = 2;
+}
+
+message ErrorResponse {
+  string error = 1;
+}
