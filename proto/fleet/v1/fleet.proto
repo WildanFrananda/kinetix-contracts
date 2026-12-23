@@ -9,6 +9,7 @@ service CourierTelemetryService {
   rpc DispatchCourier(DispatchCourierRequest) returns (DispatchCourierResponse);
   rpc StreamDriverLocation(stream DriverLocationPing) returns (stream DriverLocationAck);
   rpc GetDispatchShadowSnapshot(GetDispatchShadowSnapshotRequest) returns (GetDispatchShadowSnapshotResponse);
+  rpc GetDispatchCallContext(GetDispatchCallContextRequest) returns (GetDispatchCallContextResponse);
 }
 
 message DispatchCourierRequest {
@@ -75,4 +76,26 @@ message GetDispatchShadowSnapshotResponse {
   int32 total_pending_orders = 3;
   int32 total_online_couriers = 4;
   google.protobuf.Timestamp captured_at = 5;
+}
+
+enum DispatchCallStatus {
+  DISPATCH_CALL_STATUS_UNSPECIFIED = 0;
+  DISPATCH_CALL_STATUS_PENDING = 1;
+  DISPATCH_CALL_STATUS_ASSIGNED = 2;
+  DISPATCH_CALL_STATUS_PICKED_UP = 3;
+  DISPATCH_CALL_STATUS_DELIVERED = 4;
+  DISPATCH_CALL_STATUS_CANCELLED = 5;
+}
+
+message GetDispatchCallContextRequest {
+  string order_number = 1;
+}
+
+message GetDispatchCallContextResponse {
+  bool found = 1;
+  string order_number = 2;
+  DispatchCallStatus status = 3;
+  string courier_principal_id = 4;
+  string merchant_principal_id = 5;
+  google.protobuf.Timestamp delivered_at = 6;
 }

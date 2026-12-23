@@ -9,6 +9,7 @@ service NotificationService {
   rpc GetDelivery(GetDeliveryRequest) returns (GetDeliveryResponse);
   rpc RegisterDevice(RegisterDeviceRequest) returns (RegisterDeviceResponse);
   rpc ForgetDevice(ForgetDeviceRequest) returns (ForgetDeviceResponse);
+  rpc SendCallWakeup(SendCallWakeupRequest) returns (SendCallWakeupResponse);
 }
 
 enum DevicePlatform {
@@ -96,4 +97,26 @@ message GetDeliveryResponse {
   string recipient_principal_id = 3;
   Template template = 4;
   repeated DeliveryAttempt attempts = 5;
+}
+
+enum CallWakeupKind {
+  CALL_WAKEUP_KIND_UNSPECIFIED = 0;
+  CALL_WAKEUP_KIND_INCOMING = 1;
+  CALL_WAKEUP_KIND_CANCELLED = 2;
+}
+
+message SendCallWakeupRequest {
+  string recipient_principal_id = 1;
+  CallWakeupKind kind = 2;
+  string call_id = 3;
+  string conversation_id = 4;
+  string order_number = 5;
+  string caller_principal_id = 6;
+  int64 expires_at_ms = 7;
+}
+
+message SendCallWakeupResponse {
+  bool accepted = 1;
+  int32 delivered_devices = 2;
+  common.v1.ErrorDetail error = 3;
 }
