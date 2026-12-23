@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package communication.v1;
 
+import "communication/v1/call.proto";
+
 enum CommandStatus {
   COMMAND_STATUS_UNSPECIFIED = 0;
   COMMAND_STATUS_ACCEPTED = 1;
@@ -67,6 +69,7 @@ message CommandReply {
   oneof result {
     SendMessageReply send_message = 2;
     MarkReadReply mark_read = 3;
+    CallCommandReply call = 4;
   }
 }
 

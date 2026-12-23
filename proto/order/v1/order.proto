@@ -13,6 +13,7 @@ service OrderService {
   rpc OpenReturn(OpenReturnRequest) returns (OpenReturnResponse);
   rpc ReturnGoodsReceived(ReturnGoodsReceivedRequest) returns (ReturnGoodsReceivedResponse);
   rpc OrdersChangedSince(OrdersChangedSinceRequest) returns (OrdersChangedSinceResponse);
+  rpc GetOrderCallContext(GetOrderCallContextRequest) returns (GetOrderCallContextResponse);
 }
 
 enum ReturnStatus {
@@ -149,4 +150,18 @@ message OrdersChangedSinceResponse {
   repeated OrderRecord upserted = 1;
   OrderCursor next = 2;
   bool has_more = 3;
+}
+
+message GetOrderCallContextRequest {
+  string order_number = 1;
+}
+
+message GetOrderCallContextResponse {
+  bool found = 1;
+  string order_id = 2;
+  string order_number = 3;
+  common.v1.OrderStatus status = 4;
+  string customer_principal_id = 5;
+  string merchant_principal_id = 6;
+  string driver_principal_id = 7;
 }

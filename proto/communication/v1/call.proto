@@ -1,0 +1,175 @@
+syntax = "proto3";
+
+package communication.v1;
+
+enum CallState {
+  CALL_STATE_UNSPECIFIED = 0;
+  CALL_STATE_INITIATED = 1;
+  CALL_STATE_RINGING = 2;
+  CALL_STATE_ACTIVE = 3;
+  CALL_STATE_ENDED = 4;
+  CALL_STATE_REJECTED = 5;
+  CALL_STATE_CANCELLED = 6;
+  CALL_STATE_MISSED = 7;
+  CALL_STATE_BUSY = 8;
+  CALL_STATE_FAILED = 9;
+}
+
+enum CallEndReason {
+  CALL_END_REASON_UNSPECIFIED = 0;
+  CALL_END_REASON_HANGUP = 1;
+  CALL_END_REASON_REJECTED = 2;
+  CALL_END_REASON_CANCELLED = 3;
+  CALL_END_REASON_MISSED = 4;
+  CALL_END_REASON_BUSY = 5;
+  CALL_END_REASON_FAILED = 6;
+  CALL_END_REASON_MAX_DURATION = 7;
+}
+
+enum CallEventKind {
+  CALL_EVENT_KIND_UNSPECIFIED = 0;
+  CALL_EVENT_KIND_INCOMING = 1;
+  CALL_EVENT_KIND_RINGING = 2;
+  CALL_EVENT_KIND_ACCEPTED = 3;
+  CALL_EVENT_KIND_REJECTED = 4;
+  CALL_EVENT_KIND_CANCELLED = 5;
+  CALL_EVENT_KIND_ENDED = 6;
+  CALL_EVENT_KIND_ICE_CANDIDATE = 7;
+  CALL_EVENT_KIND_ANSWERED_ELSEWHERE = 8;
+}
+
+enum CallCommandStatus {
+  CALL_COMMAND_STATUS_UNSPECIFIED = 0;
+  CALL_COMMAND_STATUS_ACCEPTED = 1;
+  CALL_COMMAND_STATUS_REFUSED = 2;
+}
+
+enum IceTransportPolicy {
+  ICE_TRANSPORT_POLICY_UNSPECIFIED = 0;
+  ICE_TRANSPORT_POLICY_RELAY = 1;
+  ICE_TRANSPORT_POLICY_ALL = 2;
+}
+
+message IceServer {
+  repeated string urls = 1;
+  string username = 2;
+  string credential = 3;
+}
+
+message IceServerConfig {
+  repeated IceServer ice_servers = 1;
+  IceTransportPolicy transport_policy = 2;
+  int64 expires_at_ms = 3;
+  int32 ttl_seconds = 4;
+}
+
+message CallRecord {
+  string id = 1;
+  string conversation_id = 2;
+  string order_number = 3;
+  string caller = 4;
+  string callee = 5;
+  CallState state = 6;
+  CallEndReason end_reason = 7;
+  int64 started_at_ms = 8;
+  optional int64 answered_at_ms = 9;
+  optional int64 ended_at_ms = 10;
+  int32 duration_seconds = 11;
+  string client_call_id = 12;
+}
+
+message IceCandidate {
+  string candidate = 1;
+  string sdp_mid = 2;
+  int32 sdp_mline_index = 3;
+}
+
+message StartCallCommand {
+  string client_call_id = 1;
+  string conversation_id = 2;
+  string caller_session_id = 3;
+  string sdp_offer = 4;
+}
+
+message RingCallCommand {
+  string call_id = 1;
+  string callee_session_id = 2;
+}
+
+message AcceptCallCommand {
+  string call_id = 1;
+  string callee_session_id = 2;
+  string sdp_answer = 3;
+}
+
+message RejectCallCommand {
+  string call_id = 1;
+  string callee_session_id = 2;
+}
+
+message CancelCallCommand {
+  string call_id = 1;
+}
+
+message EndCallCommand {
+  string call_id = 1;
+  CallEndReason reason = 2;
+}
+
+message SendIceCandidateCommand {
+  string call_id = 1;
+  string session_id = 2;
+  IceCandidate candidate = 3;
+}
+
+message CallCommand {
+  string client_req_id = 1;
+  oneof action {
+    StartCallCommand start = 2;
+    RingCallCommand ring = 3;
+    AcceptCallCommand accept = 4;
+    RejectCallCommand reject = 5;
+    CancelCallCommand cancel = 6;
+    EndCallCommand end = 7;
+    SendIceCandidateCommand ice_candidate = 8;
+  }
+}
+
+message CallCommandReply {
+  CallCommandStatus status = 1;
+  optional CallRecord call = 2;
+  string error = 3;
+  bool duplicate = 4;
+  optional IceServerConfig ice = 5;
+}
+
+message CallEvent {
+  CallEventKind kind = 1;
+  CallRecord call = 2;
+  string from_session_id = 3;
+  string target_session_id = 4;
+  optional string sdp = 5;
+  optional IceCandidate ice_candidate = 6;
+  int64 expires_at_ms = 7;
+}
+
+message MintIceServersRequest {
+  string conversation_id = 1;
+  optional string call_id = 2;
+}
+
+message MintIceServersResponse {
+  IceServerConfig ice = 1;
+}
+
+message GetCallResponse {
+  CallRecord call = 1;
+  optional string sdp_offer = 2;
+  repeated IceCandidate pending_ice_candidates = 3;
+  int64 ring_expires_at_ms = 4;
+}
+
+message ListCallsResponse {
+  repeated CallRecord calls = 1;
+  optional string next_before = 2;
+}
