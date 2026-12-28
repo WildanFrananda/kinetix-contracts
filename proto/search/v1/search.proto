@@ -15,6 +15,7 @@ enum RankingProfile {
   RANKING_PROFILE_RELEVANCE = 1;
   RANKING_PROFILE_NEWEST = 2;
   RANKING_PROFILE_PRICE_ASC = 3;
+  RANKING_PROFILE_PRICE_DESC = 4;
 }
 
 message Page {
@@ -37,6 +38,8 @@ message ProductHit {
   repeated string categories = 6;
   google.protobuf.Timestamp updated_at = 7;
   double score = 8;
+  string image_url = 9;
+  string merchant_store_name = 10;
 }
 
 message FacetValue {
