@@ -28,6 +28,7 @@ message DispatchCourierRequest {
   string recipient_name = 13;
   string shipping_service_tier = 14;
   common.v1.Money shipping_fee = 15;
+  string customer_principal_id = 16;
 }
 
 message DispatchCourierResponse {
